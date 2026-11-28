@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { Anchor, ContextPlan, Position, Project, Snapshot, Viewport } from '../model.ts'
-import type { CanvasApi, Composer, Selection } from './api.ts'
+import type { CanvasApi, Composer, NoteModels, Selection } from './api.ts'
 import { SessionNode } from './session-node.tsx'
 import { NoteNode } from './note-node.tsx'
 import { CardComposer } from './ask-dock.tsx'
@@ -57,6 +57,25 @@ export function CanvasPage({ api, drafts, SessionProvider, renderSlot, useSessio
   const [projectError, setProjectError] = useState('')
   const pendingProject = useRef('')
   const [freshCardId, setFreshCardId] = useState('')
+  const [noteModels, setNoteModels] = useState<NoteModels | null>(null)
+  const [noteModelError, setNoteModelError] = useState(''), [noteModelBusy, setNoteModelBusy] = useState(false)
+  const noteModelRequest = useRef(false)
+  const loadNoteModels = async () => {
+    if (noteModelRequest.current) return
+    noteModelRequest.current = true; setNoteModelBusy(true); setNoteModelError('')
+    try { setNoteModels(await api.noteModels()) }
+    catch (error) { setNoteModelError(`无法读取 DSH 模型设置：${errorText(error)}`) }
+    finally { noteModelRequest.current = false; setNoteModelBusy(false) }
+  }
+  const saveNoteModel: CanvasApi['saveNoteModel'] = async model => {
+    noteModelRequest.current = true; setNoteModelBusy(true); setNoteModelError('')
+    try {
+      const saved = await api.saveNoteModel(model)
+      setNoteModels(current => current && { ...current, model: saved.model })
+      return saved
+    } catch (error) { setNoteModelError(`未能保存全局模型：${errorText(error)}`); throw error }
+    finally { noteModelRequest.current = false; setNoteModelBusy(false) }
+  }
   const [editingNotes, setEditingNotes] = useState<Set<string>>(() => new Set())
   const trackNoteEditing = useCallback((id: string, active: boolean) => {
     setEditingNotes(current => {
@@ -626,6 +645,8 @@ export function CanvasPage({ api, drafts, SessionProvider, renderSlot, useSessio
           onPositionEnd={position => updatePosition(note.id, position, true)} onCompose={() => openComposer(note.id)}
           onCloseCompose={closeComposer} onSubmitCompose={submitComposer} loadPreview={previewFor(note.id)}
           onEditingChange={active => trackNoteEditing(note.id, active)}
+          onAssist={api.assistNote} noteModels={noteModels} noteModelBusy={noteModelBusy} noteModelError={noteModelError}
+          onLoadModels={loadNoteModels} onSaveModel={saveNoteModel}
           onSaveNote={async text => {
             const project = projectId
             await api.updateNote(project, note.id, text)

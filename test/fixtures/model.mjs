@@ -10,7 +10,7 @@ class FixtureModel extends LlmAdapter {
   async *stream(options) {
     const users = options.messages.filter(m => m.role === 'user').map(m => m.content.filter(p => p.type === 'text').map(p => p.text).join('\n'))
     const tools = (options.tools ?? []).map(tool => tool.name)
-    if (process.env.CANVAS_FIXTURE_LOG) await appendFile(process.env.CANVAS_FIXTURE_LOG, JSON.stringify({ users, tools,
+    if (process.env.CANVAS_FIXTURE_LOG) await appendFile(process.env.CANVAS_FIXTURE_LOG, JSON.stringify({ provider: options.provider, model: options.model, users, tools,
       contexts: options.messages.filter(message => message.role === 'context').map(message => message.content),
       attachments: options.messages.filter(message => message.role === 'user').flatMap(message => message.content.filter(block => block.type !== 'text')) }) + '\n')
     if (users.some(text => text.includes('CANVAS_QUESTION_CHECK')) && tools.includes('ask_user_question')
@@ -60,4 +60,4 @@ class FixtureModel extends LlmAdapter {
     yield { type: 'finish', reason: { kind: 'stop' } }
   }
 }
-export function apply(ctx) { ctx.llm.registerAdapter(['canvas-fixture'], new FixtureModel()) }
+export function apply(ctx) { ctx.llm.registerAdapter(['canvas-fixture', 'canvas-fixture-secondary'], new FixtureModel()) }

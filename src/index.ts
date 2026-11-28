@@ -13,13 +13,17 @@ import type {} from '@deepseek-ai/dsh-tools'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type { SessionRequestId } from '@deepseek-ai/dsh-api-session-controller'
 import type { Agent } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-llm'
+import { homedir } from 'node:os'
+import { resolve } from 'node:path'
+import { editWithModel, noteModelSchema, readNoteModel, writeNoteModel } from './note-ai.ts'
 import { z } from 'zod'
 import { ProjectCanvas } from './canvas.ts'
 import type { CanvasSessions } from './canvas.ts'
 import { anchorSchema, canvasSchema, idSchema, operationSchema, positionSchema, presetSchema, viewportSchema } from './model.ts'
 
 export const name = 'project-canvas'
-export const inject = ['connection', 'webServer', 'workspaceRegistry', 'sessionController', 'sessionQuery', 'storageDomain', 'agents', 'tools']
+export const inject = ['connection', 'webServer', 'workspaceRegistry', 'sessionController', 'sessionQuery', 'storageDomain', 'agents', 'llm', 'tools']
 // rc.3 exposes its pinned Zod 4.4.3 class in this API. Storage consumes only
 // schema.parse/safeParse; keep our patched validator without comparing the
 // recursive class types of two Zod releases or overriding the host's packages.
@@ -37,6 +41,9 @@ const linkRequest = workspaceRequest.extend({ fromId: idSchema, toId: idSchema, 
 const unlinkRequest = workspaceRequest.extend({ linkId: idSchema })
 const previewRequest = workspaceRequest.extend({ sourceId: idSchema, exclude: z.array(idSchema).max(64).optional() })
 const updateNoteRequest = workspaceRequest.extend({ noteId: idSchema, text: z.string().trim().min(1).max(12000) })
+const assistNoteRequest = z.object({ markdown: z.string().max(12000).refine(text => !!text.trim()), instruction: z.string().max(12000).default('') })
+const noteModelRequest = z.object({ model: noteModelSchema.nullable() })
+const settingsPath = () => resolve(process.env.DSH_HOME?.trim() || resolve(homedir(), '.dsh'), 'branchnest-note-ai.json')
 const noteRequest = workspaceRequest.extend({ operationId: z.string().uuid(), text: z.string().trim().min(1).max(12000), parentId: idSchema, anchor: anchorSchema.optional() })
 const readRequest = sessionRequest.extend({ beforeSeq: z.number().int().nonnegative().optional() })
 const layoutRequest = workspaceRequest.extend({ sessionId: idSchema.optional(), position: positionSchema.optional(), viewport: viewportSchema.optional() })
@@ -140,6 +147,22 @@ export async function apply(ctx: Context): Promise<void> {
         case 'archive': { const p = archiveRequest.parse(payload); await canvas.archive(p.workspaceId, p.sessionId, signal); value = { archived: true }; break }
         case 'link': { const p = linkRequest.parse(payload); value = { link: await canvas.link(p, signal) }; break }
         case 'updateNote': { const p = updateNoteRequest.parse(payload); await canvas.updateNote(p, signal); value = { saved: true }; break }
+        case 'noteModels': {
+          const [catalog, model] = await Promise.all([ctx.sessionController.modelCatalog(), readNoteModel(settingsPath())])
+          value = { catalog, model }; break
+        }
+        case 'saveNoteModel': {
+          const { model } = noteModelRequest.parse(payload)
+          if (model && !(await ctx.llm.listModels(model.provider)).some(item => item.id === model.model)) throw new Error('该模型已不在 DSH 模型列表中')
+          signal.throwIfAborted()
+          await writeNoteModel(settingsPath(), model); value = { model }; break
+        }
+        case 'assistNote': {
+          const { markdown, instruction } = assistNoteRequest.parse(payload)
+          const model = await readNoteModel(settingsPath())
+          const selection = model ?? (await ctx.sessionController.modelCatalog()).default
+          value = { markdown: await editWithModel(ctx.llm, selection, markdown, instruction, signal) }; break
+        }
         case 'unlink': { const p = unlinkRequest.parse(payload); await canvas.unlink(p.workspaceId, p.linkId); value = { removed: true }; break }
         case 'contextPreview': { const p = previewRequest.parse(payload); value = await canvas.contextPreview(p.workspaceId, p.sourceId, p.exclude ?? [], signal); break }
         default: throw new Error('未知的画布操作')
