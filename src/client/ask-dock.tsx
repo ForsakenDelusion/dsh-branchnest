@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Anchor, ContextPlan } from '../model.ts'
 import { SlimeHandle } from './slime-handle.tsx'
+import { pasteMarkdown } from './markdown.ts'
 import { BRANCH_PRESETS, PRESET_IDS } from '../presets.ts'
 import type { BranchPreset } from '../presets.ts'
 
@@ -87,7 +88,7 @@ export function CardComposer({ open, near = false, anchor, readOnly, floating, i
         </ul>}
       </div>}
       <textarea ref={input} aria-label="Ask or note" placeholder="Ask or note…" value={text} rows={2} maxLength={12000}
-        disabled={!!attempt || readOnly} onChange={e => setText(e.target.value)} onKeyDown={e => {
+        disabled={!!attempt || readOnly} onPaste={e => pasteMarkdown(e, setText, setError)} onChange={e => setText(e.target.value)} onKeyDown={e => {
           if (e.nativeEvent.isComposing) return
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()

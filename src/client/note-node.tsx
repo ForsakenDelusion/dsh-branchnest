@@ -7,6 +7,7 @@ import { focusCardBody, selectCardBody } from './card-selection.ts'
 import type { Composer } from './api.ts'
 import { CardComposer } from './ask-dock.tsx'
 import type { ComposerAction } from './ask-dock.tsx'
+import { copyMarkdown, pasteMarkdown } from './markdown.ts'
 import { SourceAction } from './source-action.tsx'
 import type { BranchPreset } from '../presets.ts'
 import type { Anchor } from '../model.ts'
@@ -25,6 +26,7 @@ export function NoteNode({ note, zoom, focused, near, composer, sourceTitle, loa
   const p = note.position
   const [editing, setEditing] = useState(false), [draft, setDraft] = useState(note.text)
   const [saving, setSaving] = useState(false), [error, setError] = useState('')
+  const [copyStatus, setCopyStatus] = useState('')
   const [expanded, setExpanded] = useState<HTMLElement | null>(null)
   const editor = useRef<HTMLTextAreaElement>(null), body = useRef<HTMLDivElement>(null)
   const article = useRef<HTMLElement>(null), overlay = useRef<HTMLDivElement>(null), expandButton = useRef<HTMLButtonElement>(null)
@@ -103,11 +105,20 @@ export function NoteNode({ note, zoom, focused, near, composer, sourceTitle, loa
           {onLinkDrag && <button className="pc-link-handle" title="拖到另一张卡片，把它的内容加入本卡上下文" aria-label="拖拽添加上下文" onPointerDown={onLinkDrag}>⇢</button>}
           <button aria-label={p.collapsed ? '展开笔记' : '收起笔记'} onClick={() => onPositionEnd({ ...p, collapsed: !p.collapsed })}>{p.collapsed ? '＋' : '−'}</button>
         </>}
+        {!editing && (!p.collapsed || expanded) && <button type="button" aria-label="复制笔记" title="复制笔记（HTML 和 Markdown）" onClick={async () => {
+          if (!body.current) return
+          const html = body.current.cloneNode(true) as HTMLElement
+          html.querySelectorAll('button, [role="button"]').forEach(element => element.remove())
+          try { await copyMarkdown(note.text, html.innerHTML); setCopyStatus('已复制') }
+          catch { setCopyStatus('复制失败') }
+        }}>⧉</button>}
+        {copyStatus && <small className="pc-note-status" role="status">{copyStatus}</small>}
         <button ref={expandButton} aria-label={expanded ? '退出全屏' : '全屏阅读笔记'} title={expanded ? '退出全屏（Esc）' : '全屏阅读笔记'} onClick={toggleExpanded}>{expanded ? '↙' : '⛶'}</button>
       </header>
       {(!p.collapsed || expanded) && <>
         {editing ? <textarea ref={editor} className="pc-note-input pc-scroll" value={draft} maxLength={12000} spellCheck={false}
           aria-label="笔记正文（Markdown）" aria-invalid={!!error} readOnly={saving}
+          onPaste={event => pasteMarkdown(event, value => { text.current = value; setDraft(value) }, setError)}
           onChange={e => { text.current = e.target.value; setDraft(e.target.value) }} onBlur={() => void saveRef.current()}
           onCompositionStart={() => { composing.current = true }} onCompositionEnd={e => {
             composing.current = false; text.current = e.currentTarget.value; setDraft(e.currentTarget.value)
