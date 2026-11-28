@@ -322,3 +322,25 @@ those presets for the Note / Ask pair. */
 .pc-root button.pc-file-link:hover{background:#b4c4d90a;color:#d4deeb;text-decoration:underline;text-underline-offset:3px}
 .pc-message-files{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 8px}
 .pc-file-error{display:inline;color:#d2ab99;font-size:12px;margin-left:6px}
+
+/* Selection-to-branch panel offered by the native conversation surface. */
+.pc-branch-surface{display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px));padding:10px;border:1px solid #4a4842;border-radius:10px;background:var(--pc-card,#26251f);box-shadow:0 12px 30px #0006}
+.pc-branch-quote{margin:0;max-height:88px;overflow:auto;padding-left:8px;border-left:2px solid #6d7a5c;color:var(--pc-dim,#9b978d);font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.pc-branch-surface textarea{width:100%;min-height:56px;max-height:140px;padding:8px 10px;border:1px solid var(--pc-line,#4a4842);border-radius:8px;background:#1f1e1a;color:inherit;font:inherit;resize:vertical}
+.pc-branch-surface footer{display:flex;gap:8px;justify-content:flex-end}
+.pc-branch-surface footer button{border:1px solid transparent;border-radius:7px;padding:6px 12px;background:transparent;color:inherit;cursor:pointer}
+.pc-branch-surface footer button:disabled{opacity:.45;cursor:default}
+.pc-branch-surface footer button.pc-primary{background:#a9b89a;color:#25321b;font-weight:600}
+.pc-branch-error{margin:0;color:#d2ab99;font-size:12px}
+
+/* Selection-to-branch affordance offered by the native conversation surface. */
+.pc-branch-chip{position:fixed;z-index:2147483000;padding:5px 10px;border:1px solid #656a58;border-radius:8px;background:#292825;color:#e7e5de;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 6px 18px #0006;cursor:pointer}
+.pc-branch-chip:hover{background:#33322d}
+.pc-branch-surface{position:fixed;z-index:2147483001;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px));padding:10px;border:1px solid #4a4842;border-radius:10px;background:#26251f;color:#e7e5de;box-shadow:0 12px 30px #0006}
+.pc-branch-quote{margin:0;max-height:88px;overflow:auto;padding-left:8px;border-left:2px solid #6d7a5c;color:#9b978d;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.pc-branch-surface textarea{width:100%;min-height:56px;max-height:140px;padding:8px 10px;border:1px solid #4a4842;border-radius:8px;background:#1f1e1a;color:inherit;font:13px/1.5 inherit;resize:vertical}
+.pc-branch-surface footer{display:flex;gap:8px;justify-content:flex-end}
+.pc-branch-surface footer button{border:1px solid transparent;border-radius:7px;padding:6px 12px;background:transparent;color:inherit;font:13px inherit;cursor:pointer}
+.pc-branch-surface footer button:disabled{opacity:.45;cursor:default}
+.pc-branch-surface footer button.pc-primary{background:#a9b89a;color:#25321b;font-weight:600}
+.pc-branch-error{margin:0;color:#d2ab99;font-size:12px}

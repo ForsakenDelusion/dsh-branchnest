@@ -6,6 +6,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { CanvasApi } from './api.ts'
+import { registerBranchSelection } from './branch-selection.tsx'
 import { CanvasPage } from './page.tsx'
 import { NativeDrafts, registerNativeComposer } from './native-start.tsx'
 import { registerNativeInteractions } from './native-interactions.tsx'
@@ -132,6 +133,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => () => drafts.dispose(), 'project-canvas: native drafts')
   registerNativeComposer(ctx)
   registerNativeInteractions(ctx)
+  registerBranchSelection(ctx, api, openSession)
   ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL,
     children: { 'project-canvas.new-session': { kind: 'single', scope: 'session' },
       'project-canvas.interactions': { kind: 'single', scope: 'root' } },
