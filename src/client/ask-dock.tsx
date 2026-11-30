@@ -24,9 +24,9 @@ export function CardComposer({ open, near = false, anchor, readOnly, floating, i
   const setText = (value: string) => { setDraft(value); onDraftChange?.(value) }
   const [attempt, setAttempt] = useState<{ action: ComposerAction; text: string; id: string; exclude: string[]; preset?: BranchPreset; anchor?: Anchor; submit: typeof onSubmit } | null>(null)
   const [preview, setPreview] = useState<ContextPlan | null>(null), [excluded, setExcluded] = useState<string[]>([]), [showContext, setShowContext] = useState(false)
-  const input = useRef<HTMLTextAreaElement>(null), root = useRef<HTMLDivElement>(null), busyRef = useRef(false)
+  const input = useRef<HTMLTextAreaElement>(null), root = useRef<HTMLDivElement>(null), busyRef = useRef(false), composing = useRef(false)
   const previewRef = useRef(loadPreview); previewRef.current = loadPreview
-  useEffect(() => { if (open) { setExcluded([]); setShowContext(false) } }, [open, anchor?.seq, anchor?.quote])
+  useEffect(() => { if (open) { setExcluded([]); setShowContext(false) } else composing.current = false }, [open, anchor?.seq, anchor?.quote])
   useEffect(() => {
     if (!open || !previewRef.current) { setPreview(null); return }
     const abort = new AbortController()
@@ -88,7 +88,8 @@ export function CardComposer({ open, near = false, anchor, readOnly, floating, i
         </ul>}
       </div>}
       <textarea ref={input} aria-label="Ask or note" placeholder="Ask or note…" value={text} rows={2} maxLength={12000}
-        disabled={!!attempt || readOnly} onPaste={e => pasteMarkdown(e, setText, setError)} onChange={e => setText(e.target.value)} onKeyDown={e => {
+        disabled={!!attempt || readOnly} onPaste={e => { if (!composing.current) pasteMarkdown(e, setError) }}
+        onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }} onChange={e => setText(e.target.value)} onKeyDown={e => {
           if (e.nativeEvent.isComposing) return
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
