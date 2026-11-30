@@ -322,3 +322,9 @@ those presets for the Note / Ask pair. */
 .pc-root button.pc-file-link:hover{background:#b4c4d90a;color:#d4deeb;text-decoration:underline;text-underline-offset:3px}
 .pc-message-files{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 8px}
 .pc-file-error{display:inline;color:#d2ab99;font-size:12px;margin-left:6px}
+.pc-note-assist { display:flex; gap:6px; flex-wrap:wrap; padding:6px 8px; border-top:1px solid var(--pc-line, #ddd); }
+.pc-note-assist input { flex:1 1 180px; min-width:0; }
+.pc-note-assist-preview { flex:1 1 100%; }
+.pc-note-assist select,.pc-note-assist input { max-width:100%; background:var(--pc-card); color:var(--pc-text); border:1px solid var(--pc-line); border-radius:6px; padding:4px 6px; }
+.pc-note-assist-preview > .pc-markdown { max-height:clamp(64px, 16vh, 240px); overflow:auto; padding:4px 8px; }
+.pc-note-assist small { flex-basis:100%; }
