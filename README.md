@@ -16,11 +16,11 @@
 
 目前已验证 **macOS · DeepSeek Harness Desktop 0.2.1-rc.3**。
 
-当前版本为 **0.4.4**。从 [GitHub Release](https://github.com/ForsakenDelusion/dsh-branchnest/releases/tag/v0.4.4) 下载 `dsh-branchnest-0.4.4.tgz`，然后将安装包装入 Desktop：
+当前版本为 **0.4.5**。从 [GitHub Release](https://github.com/ForsakenDelusion/dsh-branchnest/releases/tag/v0.4.5) 下载 `dsh-branchnest-0.4.5.tgz`，然后将安装包装入 Desktop：
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add ./dsh-branchnest-0.4.4.tgz
+  plugin --profile desktop add ./dsh-branchnest-0.4.5.tgz
 ```
 
 也可以从源码构建（需要 Node.js 22.18 或更高版本）：

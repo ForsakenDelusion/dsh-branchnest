@@ -1,6 +1,6 @@
 {
   "name": "dsh-branchnest",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "BranchNest for DSH — project canvas and non-linear session management for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
